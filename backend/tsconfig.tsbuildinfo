@@ -1,0 +1,1 @@
+{"root":["./src/db.ts","./src/index.ts","./src/routes/ai-chat.ts","./src/routes/auth.ts","./src/routes/balita.ts","./src/routes/dashboard.ts","./src/routes/jadwal.ts","./src/routes/kuis.ts","./src/routes/laporan.ts","./src/routes/pemeriksaan.ts","./src/routes/users.ts"],"version":"6.0.3"}
