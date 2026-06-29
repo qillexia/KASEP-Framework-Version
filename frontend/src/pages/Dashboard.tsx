@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
-import { apiGetDashboard, apiGetPemeriksaan, apiGetJadwal, getUser } from "../services/api";
+import { apiGetDashboard, apiGetPemeriksaan, apiGetJadwal, getUser, apiGetBalita } from "../services/api";
 import type { DashboardStats, Pemeriksaan, Jadwal } from "../types";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -51,13 +51,42 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [pemeriksaanList, setPemeriksaanList] = useState<Pemeriksaan[]>([]);
   const [semuaJadwal, setSemuaJadwal] = useState<(Jadwal & { daysLeft: number })[]>([]);
+  const [ortuTimbangan, setOrtuTimbangan] = useState<number | null>(null);
 
   useEffect(() => {
     apiGetDashboard()
       .then(setStats)
       .catch(() => {})
       .finally(() => setLoading(false));
-    apiGetPemeriksaan().then((d) => setPemeriksaanList(d.slice(0, 5))).catch(() => {});
+
+    if (getUser()?.role === "ortu") {
+      Promise.all([apiGetBalita(), apiGetPemeriksaan()]).then(([balita, pemeriksaan]) => {
+        const parentName = (getUser()?.nama || "").trim().toLowerCase();
+        const myKids = balita.filter((b: any) => (b.nama_ortu || "").trim().toLowerCase() === parentName);
+        if (myKids.length === 0) {
+          setOrtuTimbangan(0);
+        } else {
+          const thisMonth = new Date().toISOString().slice(0, 7);
+          const measuredKids = new Set();
+          pemeriksaan.forEach((p: Pemeriksaan) => {
+            if (p.tgl_periksa && p.tgl_periksa.startsWith(thisMonth)) {
+              measuredKids.add(p.id_balita);
+            }
+          });
+          let count = 0;
+          myKids.forEach((k: any) => {
+            if (measuredKids.has(k.id_balita)) count++;
+          });
+          setOrtuTimbangan(Math.round((count / myKids.length) * 100));
+        }
+        
+        const myKidsIds = new Set(myKids.map((k: any) => k.id_balita));
+        const myKidsPemeriksaan = pemeriksaan.filter((p: Pemeriksaan) => myKidsIds.has(p.id_balita));
+        setPemeriksaanList(myKidsPemeriksaan.slice(0, 5));
+      }).catch(() => {});
+    } else {
+      apiGetPemeriksaan().then((d) => setPemeriksaanList(d.slice(0, 5))).catch(() => {});
+    }
     apiGetJadwal().then((d) => {
       const now = new Date();
       const upcoming = d
@@ -96,6 +125,7 @@ export default function Dashboard() {
   }
 
   const isKader = getUser()?.role === "kader" || getUser()?.role === "admin";
+  const isOrtu = getUser()?.role === "ortu";
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
@@ -120,32 +150,6 @@ export default function Dashboard() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-aos="fade-up">
             <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/5" />
-              <span className="material-symbols-outlined mb-2 text-3xl text-emerald-500">group</span>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Balita</p>
-              <p className="mt-2 text-xl font-bold text-slate-900">{loading ? "-" : `${totalBalita}`}</p>
-              <p className="mt-1 text-xs text-slate-400">anak terdaftar</p>
-            </div>
-
-            <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-              <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-orange-500/5" />
-              <span className="material-symbols-outlined mb-2 text-3xl text-orange-400">warning</span>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Status Waspada</p>
-              <p className="mt-2 text-xl font-bold text-orange-500">{loading ? "-" : `${waspada}`}</p>
-              <p className="mt-1 text-xs text-slate-400">anak perlu perhatian</p>
-            </div>
-
-            <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-              <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/5" />
-              <span className="material-symbols-outlined mb-2 text-3xl text-emerald-500">monitoring</span>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Timbangan Bulan Ini</p>
-              <p className="mt-2 text-xl font-bold text-slate-900">{loading ? "-" : `${timbangan}%`}</p>
-              <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100">
-                <div className="h-1.5 rounded-full bg-emerald-500 transition-all duration-700" style={{ width: `${timbangan}%` }} />
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-              <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/5" />
               <span className="material-symbols-outlined mb-2 text-3xl text-emerald-500">calendar_month</span>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Jadwal Terdekat</p>
               {stats?.jadwal_terdekat ? (
@@ -160,50 +164,102 @@ export default function Dashboard() {
                 <p className="mt-0.5 text-base font-bold text-slate-400">Belum Ada</p>
               )}
             </div>
+
+            {!isOrtu && (
+              <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/5" />
+                <span className="material-symbols-outlined mb-2 text-3xl text-emerald-500">group</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Balita</p>
+                <p className="mt-2 text-xl font-bold text-slate-900">{loading ? "-" : `${totalBalita}`}</p>
+                <p className="mt-1 text-xs text-slate-400">anak terdaftar</p>
+              </div>
+            )}
+
+            {!isOrtu && (
+              <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-orange-500/5" />
+                <span className="material-symbols-outlined mb-2 text-3xl text-orange-400">warning</span>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Status Waspada</p>
+                <p className="mt-2 text-xl font-bold text-orange-500">{loading ? "-" : `${waspada}`}</p>
+                <p className="mt-1 text-xs text-slate-400">anak perlu perhatian</p>
+              </div>
+            )}
+
+            <div className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-emerald-500/5" />
+              <span className="material-symbols-outlined mb-2 text-3xl text-emerald-500">monitoring</span>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Timbangan Bulan Ini</p>
+              <p className="mt-2 text-xl font-bold text-slate-900">{loading ? "-" : `${isOrtu ? (ortuTimbangan ?? 0) : timbangan}%`}</p>
+              <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100">
+                <div className="h-1.5 rounded-full bg-emerald-500 transition-all duration-700" style={{ width: `${isOrtu ? (ortuTimbangan ?? 0) : timbangan}%` }} />
+              </div>
+            </div>
+
+            {isOrtu && (
+              <>
+                <button onClick={() => handleMenuChange("Kalkulator Z-Score", "zscore")} className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-md text-left group">
+                  <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-[#0fb478]/5 transition-transform group-hover:scale-110" />
+                  <span className="material-symbols-outlined mb-2 text-3xl text-[#0fb478]">calculate</span>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Pintasan</p>
+                  <p className="mt-2 text-lg font-bold text-slate-900">Kalkulator Z-Score</p>
+                  <p className="mt-1 text-xs text-slate-400">Hitung gizi mandiri</p>
+                </button>
+                <button onClick={() => handleMenuChange("Riwayat Pemeriksaan", "pemeriksaan-riwayat")} className="relative overflow-hidden rounded-xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/60 hover:shadow-md text-left group">
+                  <div className="absolute right-0 top-0 h-20 w-20 translate-x-6 -translate-y-6 rounded-full bg-sky-500/5 transition-transform group-hover:scale-110" />
+                  <span className="material-symbols-outlined mb-2 text-3xl text-sky-500">history</span>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Pintasan</p>
+                  <p className="mt-2 text-lg font-bold text-slate-900">Riwayat Pemeriksaan</p>
+                  <p className="mt-1 text-xs text-slate-400">Pantau kurva anak</p>
+                </button>
+              </>
+            )}
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr]" data-aos="fade-up" data-aos-delay="100">
-            <div className="rounded-xl border border-slate-200/60 bg-white/70 p-5 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <span className="h-3.5 w-1 rounded-full bg-emerald-500" />
-                <h3 className="text-base font-bold text-slate-800">Distribusi Status Gizi</h3>
-              </div>
 
-              {distTotal > 0 ? (
-                <div className="flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <svg viewBox="0 0 120 120" className="h-60 w-60 sm:h-80 sm:w-80">
-                      {donutArcs.map((a) => (
-                        <path key={a.key} d={a.d} fill={a.color} />
-                      ))}
-                      <circle cx="60" cy="60" r="32" className="fill-white" />
-                    </svg>
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <div className="text-center">
-                        <p className="text-xl font-bold text-slate-800">{distTotal}</p>
-                        <p className="text-xs text-slate-400">Diperiksa</p>
+          <div className={`grid gap-5 ${!isOrtu ? "lg:grid-cols-[1.2fr_1fr_1fr]" : "lg:grid-cols-2"}`} data-aos="fade-up" data-aos-delay="100">
+            {!isOrtu && (
+              <div className="rounded-xl border border-slate-200/60 bg-white/70 p-5 shadow-sm">
+                <div className="mb-4 flex items-center gap-2">
+                  <span className="h-3.5 w-1 rounded-full bg-emerald-500" />
+                  <h3 className="text-base font-bold text-slate-800">Distribusi Status Gizi</h3>
+                </div>
+
+                {distTotal > 0 ? (
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="relative">
+                      <svg viewBox="0 0 120 120" className="h-60 w-60 sm:h-80 sm:w-80">
+                        {donutArcs.map((a) => (
+                          <path key={a.key} d={a.d} fill={a.color} />
+                        ))}
+                        <circle cx="60" cy="60" r="32" className="fill-white" />
+                      </svg>
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div className="text-center">
+                          <p className="text-xl font-bold text-slate-800">{distTotal}</p>
+                          <p className="text-xs text-slate-400">Diperiksa</p>
+                        </div>
                       </div>
                     </div>
+                    <div className="grid w-full grid-cols-2 gap-2">
+                      {distKeys.map((key) => (
+                        <div key={key} className="flex items-center gap-2.5 rounded-lg border border-slate-200/40 bg-white/50 px-3.5 py-2">
+                          <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[key] || "#94a3b8" }} />
+                          <span className="text-sm font-medium text-slate-600">{STATUS_LABELS[key] || key}</span>
+                          <span className="ml-auto text-sm font-bold text-slate-800">{statusDist[key]}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="grid w-full grid-cols-2 gap-2">
-                    {distKeys.map((key) => (
-                      <div key={key} className="flex items-center gap-2.5 rounded-lg border border-slate-200/40 bg-white/50 px-3.5 py-2">
-                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: STATUS_COLORS[key] || "#94a3b8" }} />
-                        <span className="text-sm font-medium text-slate-600">{STATUS_LABELS[key] || key}</span>
-                        <span className="ml-auto text-sm font-bold text-slate-800">{statusDist[key]}</span>
-                      </div>
-                    ))}
+                ) : (
+                  <div className="flex items-center justify-center rounded-lg border border-dashed border-slate-200/60 bg-white/50" style={{ height: "200px" }}>
+                    <div className="text-center">
+                      <span className="material-symbols-outlined text-4xl text-slate-300">pie_chart</span>
+                      <p className="mt-2 text-sm text-slate-400">Belum ada data</p>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center rounded-lg border border-dashed border-slate-200/60 bg-white/50" style={{ height: "200px" }}>
-                  <div className="text-center">
-                    <span className="material-symbols-outlined text-4xl text-slate-300">pie_chart</span>
-                    <p className="mt-2 text-sm text-slate-400">Belum ada data</p>
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
             <div className="rounded-xl border border-slate-200/60 bg-white/70 p-5 shadow-sm">
               <div className="mb-4 flex items-center gap-2">
@@ -271,9 +327,12 @@ export default function Dashboard() {
                 <div className="flex items-start gap-3">
                   <span className="material-symbols-outlined text-xl text-emerald-600">lightbulb</span>
                   <div>
-                    <h4 className="text-sm font-bold text-emerald-700">Tips Kader</h4>
+                    <h4 className="text-sm font-bold text-emerald-700">{isOrtu ? "Tips Orang Tua" : "Tips Kader"}</h4>
                     <p className="mt-1 text-sm leading-relaxed text-emerald-600/80">
-                      Pastikan orang tua selalu membawa <strong className="text-emerald-700">Buku KIA</strong> saat pemeriksaan untuk pencatatan gizi yang akurat.
+                      {isOrtu 
+                        ? <>Pastikan Anda selalu membawa <strong className="text-emerald-700">Buku KIA</strong> anak ke Posyandu setiap bulan untuk memantau tumbuh kembangnya dengan akurat.</>
+                        : <>Pastikan orang tua selalu membawa <strong className="text-emerald-700">Buku KIA</strong> saat pemeriksaan untuk pencatatan gizi yang akurat.</>
+                      }
                     </p>
                   </div>
                 </div>

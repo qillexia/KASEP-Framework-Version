@@ -2,8 +2,8 @@ import Logo from "./Logo";
 
 export default function Navbar() {
   return (
-    // Menggunakan backdrop-blur-md dan border-slate-100 yang lebih soft agar terlihat clean & mewah
-    <nav className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur-md">
+    // Menggunakan backdrop-blur-xl dan bg-white/60 agar efek transparansi (glassmorphism) lebih kuat
+    <nav className="fixed inset-x-0 top-0 z-[100] border-b border-white/30 bg-white/60 backdrop-blur-xl shadow-sm transition-all duration-300">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* LOGO & BRAND */}
         <div className="flex items-center gap-3 transition-opacity hover:opacity-90">

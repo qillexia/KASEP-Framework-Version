@@ -10,7 +10,7 @@ const umurLabel = (tgl_lahir: string): string => {
   return `${Math.floor(bulan / 12)} tahun`;
 };
 
-const emptyForm = { tgl_periksa: new Date().toISOString().slice(0, 10), berat_badan: "", tinggi_badan: "", lingkar_lengan: "", lingkar_perut: "", catatan: "" };
+const emptyForm = { tgl_periksa: new Date().toISOString().slice(0, 10), berat_badan: "", tinggi_badan: "", lingkar_lengan: "", lingkar_perut: "", tekanan_darah: "", catatan: "" };
 
 export default function PemeriksaanInput() {
   const [activeMenu, setActiveMenu] = useState("Input Pemeriksaan");
@@ -222,6 +222,11 @@ export default function PemeriksaanInput() {
                 <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Lingkar Perut (cm)</label>
                 <input type="number" step="0.1" value={form.lingkar_perut} onChange={(e) => setForm({ ...form, lingkar_perut: e.target.value })}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" placeholder="0.0" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Tekanan Darah</label>
+                <input type="text" value={form.tekanan_darah} onChange={(e) => setForm({ ...form, tekanan_darah: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" placeholder="Cth: 100/70" />
               </div>
               <div className="col-span-2 space-y-1.5">
                 <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Catatan</label>

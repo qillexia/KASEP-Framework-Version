@@ -50,6 +50,16 @@ export default function AIAssistant() {
       setSending(false);
     }
   };
+  const formatText = (text: string) => {
+    if (!text) return "";
+    const parts = text.split(/(\*\*.*?\*\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return <strong key={idx} className="font-bold text-slate-900">{part.slice(2, -2)}</strong>;
+      }
+      return <span key={idx}>{part}</span>;
+    });
+  };
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
@@ -74,8 +84,8 @@ export default function AIAssistant() {
                   <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${m.role === "user" ? "bg-blue-100 text-blue-600" : "bg-emerald-100 text-emerald-600"}`}>
                     <span className="material-symbols-outlined text-base">{m.role === "user" ? "person" : "smart_toy"}</span>
                   </div>
-                  <div className={`rounded-2xl px-4 py-3 text-sm max-w-[80%] ${m.role === "user" ? "rounded-tr-sm bg-blue-50 text-slate-800" : "rounded-tl-sm bg-emerald-50 text-slate-700"}`}>
-                    {m.message}
+                  <div className={`rounded-2xl px-4 py-3 text-sm max-w-[80%] whitespace-pre-wrap leading-relaxed ${m.role === "user" ? "rounded-tr-sm bg-blue-50 text-slate-800" : "rounded-tl-sm bg-emerald-50 text-slate-700"}`}>
+                    {formatText(m.message)}
                   </div>
                 </div>
               ))}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import Sidebar from "../components/Sidebar";
-import { apiGetBalita, apiGetPemeriksaan } from "../services/api";
+import { apiGetBalita, apiGetPemeriksaan, apiSaveBalita } from "../services/api";
 import type { Balita, Pemeriksaan } from "../types";
 import { Chart, registerables } from "chart.js";
 import zoomPlugin from "chartjs-plugin-zoom";
@@ -59,19 +59,54 @@ export default function PemeriksaanRiwayat() {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInst = useRef<Chart | null>(null);
 
+  const [registerModalOpen, setRegisterModalOpen] = useState(false);
+  const [regForm, setRegForm] = useState({
+    nama_balita: "",
+    tgl_lahir: "",
+    jenis_kelamin: "",
+    lingkungan: "",
+  });
+
   const handleMenuChange = (name: string, hash: string) => {
     setActiveMenu(name);
     window.location.hash = hash;
     setMobileSidebarOpen(false);
   };
 
+  const user = JSON.parse(localStorage.getItem("kasep_user") || "{}");
+
   useEffect(() => {
     apiGetBalita().then(setBalitaList).catch(() => {});
   }, []);
 
-  const filtered = balitaList.filter((b) =>
-    (b.nama_balita || "").toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = balitaList.filter((b) => {
+    const matchSearch = (b.nama_balita || "").toLowerCase().includes(search.toLowerCase());
+    
+    // Jika rolenya adalah ortu, maka HANYA tampilkan balita yang nama ortunya sama dengan nama user (case-insensitive)
+    if (user.role === "ortu") {
+      const matchOrtu = (b.nama_ortu || "").trim().toLowerCase() === (user.nama || "").trim().toLowerCase();
+      return matchSearch && matchOrtu;
+    }
+    
+    return matchSearch;
+  });
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiSaveBalita({
+        ...regForm,
+        nama_ortu: user.nama,
+        alamat: "", 
+      });
+      setRegisterModalOpen(false);
+      setRegForm({ nama_balita: "", tgl_lahir: "", jenis_kelamin: "", lingkungan: "" });
+      const data = await apiGetBalita();
+      setBalitaList(data);
+    } catch {
+      alert("Gagal mendaftarkan balita. Pastikan koneksi server aman.");
+    }
+  };
 
   const openModal = async (b: Balita) => {
     setSelectedBalita(b);
@@ -175,9 +210,20 @@ export default function PemeriksaanRiwayat() {
         </header>
 
         <div className="p-4 sm:p-8 space-y-5" data-aos="fade-up">
-          <div className="relative max-w-full sm:max-w-sm">
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 sm:px-4 py-2.5 sm:py-3 pl-9 sm:pl-10 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" placeholder="Cari nama balita..." />
-            <span className="material-symbols-outlined absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-base sm:text-lg text-slate-400">search</span>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative max-w-full sm:max-w-sm flex-1">
+              <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 sm:px-4 py-2.5 sm:py-3 pl-9 sm:pl-10 text-sm outline-none transition focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" placeholder="Cari nama balita..." />
+              <span className="material-symbols-outlined absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-base sm:text-lg text-slate-400">search</span>
+            </div>
+            {user.role === "ortu" && (
+              <button 
+                onClick={() => setRegisterModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0fb478] px-5 py-2.5 sm:py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/10 transition-all hover:bg-[#0d9e69] active:scale-95"
+              >
+                <span className="material-symbols-outlined text-[18px]">add</span>
+                Daftarkan Balita
+              </button>
+            )}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-aos="fade-up" data-aos-delay="50">
@@ -219,11 +265,51 @@ export default function PemeriksaanRiwayat() {
       {modalOpen && selectedBalita && (
         <div className="animate-modal-in fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={() => { setModalOpen(false); setSelectedBalita(null); }}>
           <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                <span className="h-4 w-1.5 rounded-full bg-[#0fb478]" />
-                Grafik KMS: {selectedBalita.nama_balita}
-              </h3>
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                  <span className="h-4 w-1.5 rounded-full bg-[#0fb478]" />
+                  Grafik KMS: {selectedBalita.nama_balita}
+                </h3>
+                
+                {/* Indikator Status Gizi Berdasarkan Pemeriksaan Terakhir */}
+                {(() => {
+                  if (riwayat.length === 0) return null;
+                  const latest = riwayat[riwayat.length - 1];
+                  const m = Math.min(Math.max(Math.round(getAgeMonths(selectedBalita.tgl_lahir, latest.tgl_periksa)), 0), 60);
+                  const who = selectedBalita.jenis_kelamin === "Laki-laki" ? whoBoys : whoGirls;
+                  const y = latest.berat_badan;
+
+                  let badgeStatus = "Normal";
+                  let badgeColor = "bg-emerald-50 text-emerald-600 border-emerald-200";
+                  let badgeIcon = "check_circle";
+
+                  if (y < who.sd3neg[m] || (latest.status_gizi && (latest.status_gizi.includes("Buruk") || latest.status_gizi.includes("Stunting")))) {
+                    badgeStatus = "Gizi Buruk / Stunting";
+                    badgeColor = "bg-rose-50 text-rose-600 border-rose-200";
+                    badgeIcon = "warning";
+                  } else if (y < who.sd2neg[m] || (latest.status_gizi && latest.status_gizi.includes("Kurang"))) {
+                    badgeStatus = "Gizi Kurang (Warning)";
+                    badgeColor = "bg-amber-50 text-amber-600 border-amber-200";
+                    badgeIcon = "error";
+                  } else if (y > who.sd3pos[m]) {
+                    badgeStatus = "Obesitas";
+                    badgeColor = "bg-rose-50 text-rose-600 border-rose-200";
+                    badgeIcon = "warning";
+                  } else if (y > who.sd2pos[m]) {
+                    badgeStatus = "Risiko Lebih (Warning)";
+                    badgeColor = "bg-amber-50 text-amber-600 border-amber-200";
+                    badgeIcon = "error";
+                  }
+
+                  return (
+                    <div className={`mt-2 flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badgeColor}`}>
+                      <span className="material-symbols-outlined text-[16px]">{badgeIcon}</span>
+                      Status Terakhir: {badgeStatus}
+                    </div>
+                  );
+                })()}
+              </div>
               <button onClick={() => { setModalOpen(false); setSelectedBalita(null); }} className="text-slate-400 hover:text-rose-500 text-2xl leading-none">&times;</button>
             </div>
 
@@ -267,6 +353,48 @@ export default function PemeriksaanRiwayat() {
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+      {registerModalOpen && (
+        <div className="animate-modal-in fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={() => setRegisterModalOpen(false)}>
+          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                <span className="h-4 w-1.5 rounded-full bg-[#0fb478]" />
+                Daftarkan Balita Anda
+              </h3>
+              <button onClick={() => setRegisterModalOpen(false)} className="text-slate-400 hover:text-rose-500 text-2xl leading-none">&times;</button>
+            </div>
+            <form onSubmit={handleRegisterSubmit} className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Nama Balita</label>
+                <input type="text" value={regForm.nama_balita} onChange={(e) => setRegForm({...regForm, nama_balita: e.target.value})} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" required />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Tanggal Lahir</label>
+                  <input type="date" value={regForm.tgl_lahir} onChange={(e) => setRegForm({...regForm, tgl_lahir: e.target.value})} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 [color-scheme:light]" required />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Jenis Kelamin</label>
+                  <select value={regForm.jenis_kelamin} onChange={(e) => setRegForm({...regForm, jenis_kelamin: e.target.value})} className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" required>
+                    <option value="">Pilih</option>
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1">Lingkungan (Posyandu)</label>
+                <select value={regForm.lingkungan} onChange={(e) => setRegForm({...regForm, lingkungan: e.target.value})} className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm outline-none focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10" required>
+                  <option value="">Pilih Lingkungan</option>
+                  <option value="Lingkungan Subur">Lingkungan Subur</option>
+                  <option value="Lingkungan Mukti">Lingkungan Mukti</option>
+                </select>
+              </div>
+              <button type="submit" className="mt-4 w-full rounded-xl bg-[#0fb478] py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/10 transition-all hover:bg-[#0d9e69] active:scale-[0.98]">Simpan Data Balita</button>
+            </form>
           </div>
         </div>
       )}

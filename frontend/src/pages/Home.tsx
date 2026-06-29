@@ -6,18 +6,11 @@ function Hero() {
     <section id="hero" data-aos="fade-up" data-aos-duration="1000" className="relative w-full min-h-[100vh] flex items-center bg-transparent px-6 py-32 lg:py-0">
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="space-y-8 text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/50 bg-white/60 backdrop-blur-sm px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.1)]">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            Platform Posyandu Masa Depan
-          </div>
           <div className="space-y-6">
             <h1 className="max-w-3xl text-5xl font-black tracking-tight text-slate-900 sm:text-6xl lg:text-7xl lg:leading-[1.15]">
               Kontrol Anak <br />
               <span className="bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 bg-clip-text text-transparent">
-                Sehat & Cerdas
+                Sehat & Edukasi Posyandu
               </span>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-slate-600">
@@ -42,7 +35,7 @@ function Hero() {
 
         <div className="relative mx-auto w-full max-w-md lg:max-w-none perspective-1000">
           <div className="absolute -inset-2 rounded-[40px] bg-gradient-to-tr from-emerald-400 via-teal-300 to-sky-400 opacity-30 blur-2xl animate-pulse" />
-          <div className="relative rounded-[32px] border border-white/60 bg-white/70 p-6 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1),0_0_20px_rgba(16,185,129,0.1)] backdrop-blur-xl sm:p-8 transform transition-transform duration-500 hover:scale-[1.02] hover:-rotate-1">
+          <div className="relative rounded-[32px] border border-white/60 bg-white/40 p-6 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1),0_0_20px_rgba(16,185,129,0.1),inset_0_1px_1px_rgba(255,255,255,0.8)] backdrop-blur-2xl sm:p-8 transform transition-transform duration-500 hover:scale-[1.02] hover:-rotate-1">
             <div className="flex items-center justify-between border-b border-slate-200/60 pb-5">
               <div className="flex items-center gap-2.5">
                 <div className="h-3.5 w-3.5 rounded-full bg-rose-400 shadow-sm" />
@@ -51,10 +44,10 @@ function Hero() {
               </div>
               <span className="flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest bg-slate-100/50 px-3 py-1 rounded-full">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                KASEP Live
+                KASEP
               </span>
             </div>
-            
+
             <div className="mt-6 flex flex-col gap-4">
               <div className="flex items-center justify-between rounded-2xl border border-white/80 bg-white/80 p-4 shadow-sm backdrop-blur-md transition-all hover:shadow-md hover:border-emerald-100">
                 <div className="flex items-center gap-4">
@@ -115,7 +108,7 @@ function Features() {
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
-            <div key={f.title} data-aos="fade-up" data-aos-delay={i * 100} className="group relative rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-slate-300">
+            <div key={f.title} data-aos="fade-up" data-aos-delay={i * 100} className="group relative rounded-3xl border border-white/60 bg-white/40 backdrop-blur-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.05),inset_0_1px_1px_rgba(255,255,255,0.8)] p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1),inset_0_1px_1px_rgba(255,255,255,0.9)] hover:border-white/80 hover:bg-white/50">
               <div className={`mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl ${f.bg} shadow-inner transition-transform group-hover:scale-110 group-hover:-rotate-3`}>
                 <span className={`material-symbols-outlined text-3xl bg-gradient-to-br ${f.color} bg-clip-text text-transparent`}>{f.icon}</span>
               </div>
@@ -133,15 +126,15 @@ function EducationSection() {
   return (
     <section id="edukasi" className="relative px-6 py-24 bg-transparent">
       <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="overflow-hidden rounded-[40px] bg-white border border-slate-200/60 shadow-xl shadow-slate-200/50" data-aos="fade-up">
+        <div className="overflow-hidden rounded-[40px] bg-white/40 backdrop-blur-2xl border border-white/60 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1),inset_0_1px_1px_rgba(255,255,255,0.8)]" data-aos="fade-up">
           <div className="grid lg:grid-cols-2">
             <div className="flex flex-col justify-center p-10 lg:p-16">
               <span className="inline-block rounded-full bg-sky-100 w-fit px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-sky-700 mb-6">Pusat Pengetahuan</span>
-              <h2 className="text-4xl font-black text-slate-900 leading-[1.1] mb-6">Wawasan Pola Asuh & <br/><span className="text-sky-500">Nutrisi Cerdas</span></h2>
+              <h2 className="text-4xl font-black text-slate-900 leading-[1.1] mb-6">Wawasan Pola Asuh & <br /><span className="text-sky-500">Nutrisi Cerdas</span></h2>
               <p className="text-lg text-slate-600 mb-10 leading-relaxed">
                 Tingkatkan pemahaman Anda tentang gizi anak dengan pustaka interaktif kami. Belajar mengasuh anak tidak pernah semenyenangkan ini!
               </p>
-              
+
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="group rounded-2xl bg-slate-50 p-6 border border-slate-100 transition-all hover:bg-white hover:shadow-lg hover:shadow-sky-100 hover:border-sky-200 cursor-pointer">
                   <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-600 shadow-sm transition-transform group-hover:-translate-y-1">
@@ -159,26 +152,26 @@ function EducationSection() {
                 </div>
               </div>
             </div>
-            
+
             <div className="relative hidden lg:block bg-gradient-to-br from-sky-50 to-indigo-50/30 p-12 overflow-hidden border-l border-slate-100">
-               <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMSIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-50" />
-               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[300px] w-[300px] rounded-full bg-sky-200/50 blur-[80px]" />
-               
-               <div className="relative h-full w-full rounded-3xl border border-white/60 bg-white/50 backdrop-blur-md shadow-[0_20px_40px_rgba(0,0,0,0.05)] p-8 flex flex-col justify-center transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                 <div className="space-y-4">
-                    <div className="h-4 w-1/3 bg-sky-200 rounded-full animate-pulse" />
-                    <div className="h-8 w-3/4 bg-white rounded-lg shadow-sm" />
-                    <div className="h-24 w-full bg-white rounded-lg shadow-sm mt-4 p-5 space-y-4">
-                      <div className="h-3 w-full bg-slate-100 rounded-full" />
-                      <div className="h-3 w-5/6 bg-slate-100 rounded-full" />
-                      <div className="h-3 w-4/6 bg-slate-100 rounded-full" />
-                    </div>
-                    <div className="flex gap-3 mt-8">
-                      <div className="h-10 w-28 bg-emerald-400 rounded-full shadow-md shadow-emerald-200" />
-                      <div className="h-10 w-28 bg-rose-400 rounded-full shadow-md shadow-rose-200" />
-                    </div>
-                 </div>
-               </div>
+              <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMSIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwLjEiLz48L3N2Zz4=')] opacity-50" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[300px] w-[300px] rounded-full bg-sky-200/50 blur-[80px]" />
+
+              <div className="relative h-full w-full rounded-3xl border border-white/60 bg-white/50 backdrop-blur-md shadow-[0_20px_40px_rgba(0,0,0,0.05)] p-8 flex flex-col justify-center transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                <div className="space-y-4">
+                  <div className="h-4 w-1/3 bg-sky-200 rounded-full animate-pulse" />
+                  <div className="h-8 w-3/4 bg-white rounded-lg shadow-sm" />
+                  <div className="h-24 w-full bg-white rounded-lg shadow-sm mt-4 p-5 space-y-4">
+                    <div className="h-3 w-full bg-slate-100 rounded-full" />
+                    <div className="h-3 w-5/6 bg-slate-100 rounded-full" />
+                    <div className="h-3 w-4/6 bg-slate-100 rounded-full" />
+                  </div>
+                  <div className="flex gap-3 mt-8">
+                    <div className="h-10 w-28 bg-emerald-400 rounded-full shadow-md shadow-emerald-200" />
+                    <div className="h-10 w-28 bg-rose-400 rounded-full shadow-md shadow-rose-200" />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -195,14 +188,10 @@ function CTA() {
         <div className="absolute top-0 right-0 h-[500px] w-[500px] -translate-y-1/2 translate-x-1/3 rounded-full bg-emerald-500/20 blur-[120px]" />
         <div className="absolute bottom-0 left-0 h-[500px] w-[500px] translate-y-1/2 -translate-x-1/3 rounded-full bg-sky-500/20 blur-[120px]" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyIvPjwvc3ZnPg==')] pointer-events-none" />
-        
+
         <div className="relative px-8 py-20 text-center sm:px-16 lg:py-24">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2 text-xs font-bold uppercase tracking-widest text-emerald-400 mb-8 backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-            Mari Bergabung
-          </span>
           <h2 className="mx-auto max-w-3xl text-4xl font-black text-white sm:text-5xl lg:text-6xl leading-[1.1]">
-            Wujudkan Generasi <br/><span className="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">Bebas Stunting</span>
+            Wujudkan Generasi <br /><span className="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">Bebas Stunting</span>
           </h2>
           <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-slate-300">
             Tinggalkan cara lama. Beralih ke sistem Posyandu digital yang cepat, akurat, dan dirancang khusus untuk kemudahan kader serta orang tua.
@@ -224,35 +213,39 @@ function CTA() {
 
 export default function Home() {
   return (
-    <div className="home-wrapper relative bg-[#f8fafc] text-slate-900 selection:bg-emerald-200 selection:text-emerald-900 min-h-screen">
-      {/* Global Dynamic Background Elements that span the whole page height */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {/* Hero Area */}
-        <div className="absolute top-0 left-[-10%] h-[800px] w-[800px] rounded-full bg-emerald-300/20 blur-[120px] animate-[pulse_8s_ease-in-out_infinite]" />
-        <div className="absolute top-[10%] right-[-5%] h-[700px] w-[700px] rounded-full bg-sky-300/20 blur-[120px] animate-[pulse_10s_ease-in-out_infinite_reverse]" />
-        
-        {/* Middle Area (Features & Education) */}
-        <div className="absolute top-[35%] right-[20%] h-[600px] w-[600px] rounded-full bg-indigo-300/10 blur-[120px] animate-pulse" />
-        <div className="absolute top-[50%] left-[-5%] h-[700px] w-[700px] rounded-full bg-rose-300/10 blur-[120px] animate-[pulse_12s_ease-in-out_infinite]" />
-        <div className="absolute top-[70%] right-[10%] h-[800px] w-[800px] rounded-full bg-emerald-300/15 blur-[120px] animate-[pulse_9s_ease-in-out_infinite_reverse]" />
-        
-        {/* Bottom Area (CTA) */}
-        <div className="absolute bottom-[5%] left-[10%] h-[600px] w-[600px] rounded-full bg-sky-300/15 blur-[120px] animate-[pulse_11s_ease-in-out_infinite]" />
+    <>
+      <Navbar />
+      <div className="home-wrapper relative bg-[#f8fafc] text-slate-900 selection:bg-emerald-200 selection:text-emerald-900 min-h-screen">
+        {/* Single Global Dynamic Background spanning entire page height */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          {/* Top / Hero Area */}
+          <div className="absolute top-0 left-[-10%] h-[800px] w-[800px] rounded-full bg-emerald-300/25 blur-[120px] animate-[pulse_8s_ease-in-out_infinite]" />
+          <div className="absolute top-[10%] right-[-5%] h-[700px] w-[700px] rounded-full bg-sky-300/20 blur-[120px] animate-[pulse_10s_ease-in-out_infinite_reverse]" />
 
-        {/* Global Grid Pattern */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNlNWEwZWMiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] opacity-50 [mask-image:linear-gradient(to_bottom,white_5%,transparent_95%)]" />
-      </div>
+          {/* Middle / Features Area */}
+          <div className="absolute top-[35%] left-[20%] h-[600px] w-[600px] rounded-full bg-indigo-300/15 blur-[120px] animate-pulse" />
+          <div className="absolute top-[50%] right-[-5%] h-[700px] w-[700px] rounded-full bg-rose-300/15 blur-[120px] animate-[pulse_12s_ease-in-out_infinite]" />
 
-      <div className="relative z-10">
-        <Navbar />
-        <main>
-          <Hero />
-          <Features />
-          <EducationSection />
-          <CTA />
-        </main>
-        <Footer />
+          {/* Middle-Bottom / Education Area */}
+          <div className="absolute top-[70%] left-[-10%] h-[800px] w-[800px] rounded-full bg-emerald-300/15 blur-[120px] animate-[pulse_9s_ease-in-out_infinite_reverse]" />
+
+          {/* Bottom / CTA Area */}
+          <div className="absolute bottom-[2%] right-[10%] h-[600px] w-[600px] rounded-full bg-sky-300/20 blur-[120px] animate-[pulse_11s_ease-in-out_infinite]" />
+
+          {/* Global Grid Pattern (Always visible everywhere) */}
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNlNWEwZWMiIGZpbGwtb3BhY2l0eT0iMC4wNSIvPjwvc3ZnPg==')] opacity-40" />
+        </div>
+
+        <div className="relative z-10">
+          <main>
+            <Hero />
+            <Features />
+            <EducationSection />
+            <CTA />
+          </main>
+          <Footer />
+        </div>
       </div>
-    </div>
+    </>
   )
 }
