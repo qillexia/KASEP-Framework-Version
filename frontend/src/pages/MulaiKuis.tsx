@@ -274,7 +274,7 @@ export default function MulaiKuis() {
                       { label: "B", value: "b", text: soal.opsi_b },
                       { label: "C", value: "c", text: soal.opsi_c },
                       { label: "D", value: "d", text: soal.opsi_d },
-                    ].map((opt) => (
+                    ].filter((opt) => opt.text && opt.text.trim() !== "").map((opt) => (
                       <button
                         key={opt.value}
                         onClick={() => selectOpsi(opt.value)}
