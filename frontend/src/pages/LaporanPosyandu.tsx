@@ -58,24 +58,49 @@ export default function LaporanPosyandu() {
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
       <style>{`
-        @page { size: A4 portrait; margin: 1cm; }
+        @page { size: A4 portrait; margin: 1.5cm; }
         @media print {
-          body { background: white !important; color: black !important; }
+          body { 
+            background: white !important; 
+            color: black !important;
+            font-family: 'Times New Roman', Times, serif !important;
+          }
           .sidebar, header, #laporan-controls, #stat-cards, .print-hide-full, .no-print { display: none !important; }
           main { padding: 0 !important; margin: 0 !important; width: 100% !important; background: white !important; }
           .flex.min-h-screen { display: block !important; }
           #laporan-print { padding: 0 !important; margin: 0 !important; }
           #laporan-print > .space-y-5 > * { margin-bottom: 0 !important; }
           .print-only { display: block !important; }
-          .print-header { text-align: center; border-bottom: 2px solid #000; margin-bottom: 1rem; padding-bottom: 0.4rem; }
-          .print-header h1 { font-size: 1.4rem; margin-bottom: 0.1rem; text-transform: uppercase; }
-          .print-header p { font-size: 0.85rem; margin-bottom: 0.1rem; }
-          .print-summary { display: flex; justify-content: space-between; margin-bottom: 0.8rem; font-weight: bold; border: 1px solid #000; padding: 0.6rem; font-size: 9pt; }
-          .glass-table { width: 100% !important; border-collapse: collapse !important; border: 1px solid #000 !important; margin-top: 0.5rem; }
-          .glass-table th, .glass-table td { border: 1px solid #000 !important; color: #000 !important; padding: 4px 8px !important; font-size: 8.5pt !important; }
-          .glass-table th { background: #f0f0f0 !important; -webkit-print-color-adjust: exact; }
-          .status-badge, .stunting-badge { background: none !important; color: black !important; padding: 0 !important; border: none !important; font-weight: normal !important; }
+          
+          /* Kop Surat */
+          .print-kop-surat { display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 5px; }
+          .kop-text h2 { font-size: 14pt; margin: 0; font-weight: bold; letter-spacing: 1px; }
+          .kop-text h1 { font-size: 16pt; margin: 0; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; }
+          .kop-text p { font-size: 10pt; margin: 4px 0 0 0; }
+          .print-divider { border-bottom: 3px solid black; border-top: 1px solid black; height: 2px; margin-bottom: 20px; }
+          
+          /* Title */
+          .print-title { text-align: center; margin-bottom: 20px; }
+          .print-title h3 { font-size: 12pt; font-weight: bold; margin: 0; text-decoration: underline; text-transform: uppercase; }
+          .print-title p { font-size: 11pt; margin: 5px 0 0 0; }
 
+          /* Info Table */
+          .print-info-table { font-size: 11pt; margin-bottom: 20px; width: 100%; max-width: 400px; }
+          .print-info-table td { padding: 2px 5px 2px 0; vertical-align: top; }
+
+          /* Data Table */
+          .glass-table { width: 100% !important; border-collapse: collapse !important; border: 1px solid #000 !important; margin-bottom: 30px; font-size: 10pt !important; }
+          .glass-table th, .glass-table td { border: 1px solid #000 !important; color: #000 !important; padding: 6px 8px !important; text-align: left; vertical-align: middle; }
+          .glass-table th { background: #e5e7eb !important; -webkit-print-color-adjust: exact; font-weight: bold; text-align: center; text-transform: uppercase; font-size: 9pt !important; }
+          .glass-table td.text-center { text-align: center; }
+          
+          /* Signatures */
+          .print-signatures { display: flex; justify-content: space-between; margin-top: 30px; font-size: 11pt; page-break-inside: avoid; }
+          .signature-box { text-align: center; width: 250px; }
+          .signature-date { margin-bottom: 5px; }
+          .signature-title { margin-bottom: 60px; }
+          .signature-name { font-weight: bold; text-decoration: underline; }
+          .signature-nip { margin-top: 2px; }
         }
         .print-only { display: none; }
       `}</style>
@@ -132,18 +157,47 @@ export default function LaporanPosyandu() {
         </div>
 
         <div className="p-8 pt-0 space-y-5" ref={reportRef} id="laporan-print">
-          {/* PRINT ONLY */}
+          {/* PRINT ONLY - Formal Document Header */}
           <div className="print-only">
-            <div className="print-header">
-              <h1>Laporan Bulanan Posyandu</h1>
-              <p>Desa Windusengkahan, Kecamatan Windusengkahan</p>
+            <div className="print-kop-surat">
+              <div className="kop-text">
+                <h2>PEMERINTAH KABUPATEN KUNINGAN</h2>
+                <h2>KECAMATAN WINDUSENGKAHAN</h2>
+                <h1>KANTOR KEPALA DESA WINDUSENGKAHAN</h1>
+                <p>Jalan Raya Windusengkahan No. 1, Kode Pos 45552</p>
+              </div>
+            </div>
+            <div className="print-divider"></div>
+
+            <div className="print-title">
+              <h3>LAPORAN BULANAN KEGIATAN POSYANDU</h3>
               <p>Periode: {bulanNama(bulan)} {tahun}</p>
             </div>
-            <div className="print-summary">
-              <div>Wilayah: {lingkunganLabel}</div>
-              <div>Balita Ditimbang: {stats?.count_ditimbang ?? 0}</div>
-              <div>Status Waspada: {stats?.count_bermasalah ?? 0}</div>
-            </div>
+            
+            <table className="print-info-table">
+              <tbody>
+                <tr>
+                  <td width="150">Wilayah</td>
+                  <td width="10">:</td>
+                  <td>{lingkunganLabel}</td>
+                </tr>
+                <tr>
+                  <td>Total Balita Terdaftar</td>
+                  <td>:</td>
+                  <td>{stats?.total_balita ?? 0} Anak</td>
+                </tr>
+                <tr>
+                  <td>Balita Ditimbang</td>
+                  <td>:</td>
+                  <td>{stats?.count_ditimbang ?? 0} Anak</td>
+                </tr>
+                <tr>
+                  <td>Status Waspada Gizi</td>
+                  <td>:</td>
+                  <td>{stats?.count_bermasalah ?? 0} Anak</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
 
@@ -300,13 +354,13 @@ export default function LaporanPosyandu() {
               <table className="glass-table">
                 <thead>
                   <tr>
-                    <th>No</th>
-                    <th>Nama Balita</th>
-                    <th>Umur (Bln)</th>
-                    <th>BB (kg)</th>
-                    <th>TB (cm)</th>
-                    <th>Status Gizi</th>
-                    <th>Keterangan</th>
+                    <th className="text-center" style={{ width: '5%' }}>No</th>
+                    <th style={{ width: '25%' }}>Nama Balita</th>
+                    <th className="text-center" style={{ width: '10%' }}>Umur (Bln)</th>
+                    <th className="text-center" style={{ width: '10%' }}>BB (kg)</th>
+                    <th className="text-center" style={{ width: '10%' }}>TB (cm)</th>
+                    <th className="text-center" style={{ width: '20%' }}>Status Gizi</th>
+                    <th className="text-center" style={{ width: '20%' }}>Keterangan</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,19 +368,33 @@ export default function LaporanPosyandu() {
                     const isStunting = String(row.stunting ?? "") === "Ya";
                     return (
                       <tr key={i}>
-                        <td>{i + 1}</td>
+                        <td className="text-center">{i + 1}</td>
                         <td style={{ fontWeight: 700 }}>{String(row.nama_balita ?? "")}</td>
-                        <td>{String(row.umur_bulan ?? "-")} bln</td>
-                        <td style={{ fontWeight: 700 }}>{String(row.berat_badan ?? "-")}</td>
-                        <td style={{ fontWeight: 700 }}>{String(row.tinggi_badan ?? "-")}</td>
-                        <td><span className="status-badge">{String(row.status_gizi ?? "-")}</span></td>
-                        <td><span className="stunting-badge">{isStunting ? "Perhatian Khusus" : "Sehat"}</span></td>
+                        <td className="text-center">{String(row.umur_bulan ?? "-")}</td>
+                        <td className="text-center">{String(row.berat_badan ?? "-")}</td>
+                        <td className="text-center">{String(row.tinggi_badan ?? "-")}</td>
+                        <td className="text-center">{String(row.status_gizi ?? "-")}</td>
+                        <td className="text-center">{isStunting ? "Perhatian Khusus" : "Sehat"}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
 
+              {/* Tanda Tangan */}
+              <div className="print-signatures">
+                <div className="signature-box">
+                  <div className="signature-title">Mengetahui,<br/>Kepala Desa Windusengkahan</div>
+                  <div className="signature-name">.........................................</div>
+                  <div className="signature-nip">NIP. ..............................</div>
+                </div>
+                <div className="signature-box">
+                  <div className="signature-date">Windusengkahan, {new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
+                  <div className="signature-title">Kader Posyandu</div>
+                  <div className="signature-name">.........................................</div>
+                  <div className="signature-nip">NIP. -</div>
+                </div>
+              </div>
             </div>
           )}
         </div>
